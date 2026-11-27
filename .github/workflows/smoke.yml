@@ -1,0 +1,30 @@
+# Smoke test for the org-level k8s runner pool (arc-runners, pool "default").
+name: k8s runner smoke test
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    runs-on: [self-hosted, criteo-k8s]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Runner info
+        run: |
+          echo "runner: $RUNNER_NAME ($RUNNER_OS/$RUNNER_ARCH)"
+          uname -a
+          nproc
+          free -h
+          df -h /runner/_work
+
+      - name: Artefact
+        run: echo "hello from $RUNNER_NAME at $(date -u)" > smoke.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: smoke
+          path: smoke.txt
