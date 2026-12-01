@@ -1,0 +1,84 @@
+# Same as _sdkgen_generate_and_test.yml, on the k8s-full pool (Criteo runner image).
+# POC copy of criteo/criteo-api-sdk-generator .github/workflows/_generate_and_test.yml
+# (source commit 90ab548b2d3ef53b7ff6bc326fae933e226315c2).
+#
+# Changes vs source, nothing else:
+#   - runs-on: criteo-k8s (was ubuntu-24.04)
+#   - checkout of the source repo at the pinned commit (was the current repo)
+#   - read-only token, no persisted git credentials
+#   - OAS-artifact and upload-sources inputs removed (only used by push workflows)
+#   - DUMMY test credentials instead of repo secrets (see "Test SDKs")
+name: "[sdkgen-full] Generate And Test SDKs (reusable)"
+
+on:
+  workflow_call:
+    inputs:
+      language:
+        description: 'Programming language to generate and test (java, python or php).'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  generate-and-test:
+    runs-on: criteo-k8s-full
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: criteo/criteo-api-sdk-generator
+          ref: 90ab548b2d3ef53b7ff6bc326fae933e226315c2
+          persist-credentials: false
+
+      - name: Make gradlew executable
+        run: chmod +x ./gradlew
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          java-version: 17
+          distribution: temurin
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.9'
+
+      - name: Set up PHP Composer
+        if: inputs.language == 'php'
+        uses: php-actions/composer@v6
+        with:
+          version: 2
+          php_version: 8.0
+          command: about
+
+      - name: Install Python dependencies
+        if: inputs.language == 'php'
+        run: |
+          python -m pip install --upgrade pip
+          pip install GitPython
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+
+      - name: Generate SDKs
+        run: ./gradlew :generator:${{ inputs.language }}:generateClient
+        shell: bash
+
+      # The source passes real API credentials from repo secrets. We do NOT have
+      # them and must not copy them: these are fake values, so the build and the
+      # offline tests run, and the gateway/polymorphism tests that call
+      # api.criteo.com are EXPECTED to fail with an auth error.
+      - name: Test SDKs
+        run: python ./scripts/test_sdk.py --language ${{ inputs.language }}
+        shell: bash
+        env:
+          RETAILMEDIA_TEST_CLIENT_ID: dummy-client-id
+          RETAILMEDIA_TEST_CLIENT_SECRET: dummy-client-secret
+          RETAILMEDIA_TEST_APPLICATION_ID: "0"
+          MARKETINGSOLUTIONS_TEST_CLIENT_ID: dummy-client-id
+          MARKETINGSOLUTIONS_TEST_CLIENT_SECRET: dummy-client-secret
+          MARKETINGSOLUTIONS_TEST_APPLICATION_ID: "0"
+          COMMERCEGRID_TEST_CLIENT_ID: dummy-client-id
+          COMMERCEGRID_TEST_CLIENT_SECRET: dummy-client-secret
+          COMMERCEGRID_TEST_APPLICATION_ID: "0"
