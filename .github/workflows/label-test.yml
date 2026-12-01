@@ -1,0 +1,27 @@
+# Which runners pick jobs targeted by label (scale set has scaleSetLabels: [criteo-k8s]).
+name: k8s label routing test
+
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/label-test.yml]
+  workflow_dispatch:
+
+jobs:
+  label-only:
+    runs-on: criteo-k8s
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        n: [1, 2, 3]
+    steps:
+      - run: echo "label-only ${{ matrix.n }} on $RUNNER_NAME" && sleep 30
+
+  self-hosted-and-label:
+    runs-on: [self-hosted, criteo-k8s]
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        n: [1, 2, 3]
+    steps:
+      - run: echo "self-hosted+label ${{ matrix.n }} on $RUNNER_NAME" && sleep 30
