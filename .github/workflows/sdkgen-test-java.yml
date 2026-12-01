@@ -1,0 +1,21 @@
+# POC copy of criteo/criteo-api-sdk-generator .github/workflows/test_java.yml
+# (source commit 90ab548). Calls the playground copy of the reusable workflow.
+# No secrets: "secrets: inherit" removed.
+name: "[sdkgen] Test Java Generator"
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/sdkgen-test-java.yml'
+      - '.github/workflows/_sdkgen_generate_and_test.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: ./.github/workflows/_sdkgen_generate_and_test.yml
+    with:
+      language: java

@@ -1,0 +1,40 @@
+# POC copy of criteo/criteo-api-sdk-generator .github/workflows/test_scripts.yml
+# (source commit 90ab548). Changes: runs-on criteo-k8s, checkout of the source
+# repo at the pinned commit, read-only token. Uses no secrets.
+name: "[sdkgen] Test Python Scripts"
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/sdkgen-test-scripts.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: criteo-k8s
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: criteo/criteo-api-sdk-generator
+          ref: 90ab548b2d3ef53b7ff6bc326fae933e226315c2
+          persist-credentials: false
+
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.9'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r ./scripts/requirements.txt
+
+      - name: Run Python tests
+        run: pytest
+        shell: bash
