@@ -1,0 +1,47 @@
+# POC copy of criteo/netprobify .github/workflows/tox.yml
+# (source commit 151cc2a1e711ddaabb349e6b48186c8ea80e5942).
+# Changes vs source, nothing else:
+#   - triggers: workflow_dispatch + push on this file
+#   - permissions: contents: read
+#   - runs-on: criteo-k8s (1 jobs)
+#   - actions/checkout: criteo/netprobify at the pinned commit, no persisted credentials
+name: "[poc] netprobify: CI"
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/poc-netprobify.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+
+    runs-on: criteo-k8s
+
+    strategy:
+        matrix:
+            python-version: ["3.10", "3.11"]
+
+    steps:
+    - uses: actions/checkout@v3
+      with:
+        repository: criteo/netprobify
+        ref: 151cc2a1e711ddaabb349e6b48186c8ea80e5942
+        persist-credentials: false
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ matrix.python-version }}
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install tox
+
+    - name: Running checks with Tox
+      run: |
+        tox

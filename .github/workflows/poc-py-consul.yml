@@ -1,0 +1,45 @@
+# POC copy of criteo/py-consul .github/workflows/main.yml
+# (source commit 60c331bbaaadc53e5f7a9e733487bec887db8470).
+# Changes vs source, nothing else:
+#   - triggers: workflow_dispatch + push on this file
+#   - permissions: contents: read
+#   - runs-on: criteo-k8s (1 jobs)
+#   - actions/checkout: criteo/py-consul at the pinned commit, no persisted credentials
+name: "[poc] py-consul: Python lint and tests"
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/poc-py-consul.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: criteo-k8s
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        python-version: ['3.10', '3.11', '3.12', '3.13', '3.14']
+
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        repository: criteo/py-consul
+        ref: 60c331bbaaadc53e5f7a9e733487bec887db8470
+        persist-credentials: false
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ matrix.python-version }}
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade uv tox tox-uv
+    - name: Test with tox
+      run: tox -e py
+    - name: Run linters
+      run: tox -e lint

@@ -1,0 +1,36 @@
+# POC copy of criteo/cookbook-release .github/workflows/ci.yml
+# (source commit 52699c8cb6a7825e9cb75e9ac74831c37d5e8eef).
+# Changes vs source, nothing else:
+#   - triggers: workflow_dispatch + push on this file
+#   - permissions: contents: read
+#   - runs-on: criteo-k8s (1 jobs)
+#   - actions/checkout: criteo/cookbook-release at the pinned commit, no persisted credentials
+name: "[poc] cookbook-release: Tests"
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/poc-cookbook-release.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: criteo-k8s
+    strategy:
+      matrix:
+        ruby-version: ['3.3']
+    steps:
+    - uses: actions/checkout@v2
+      with:
+        repository: criteo/cookbook-release
+        ref: 52699c8cb6a7825e9cb75e9ac74831c37d5e8eef
+        persist-credentials: false
+    - uses: ruby/setup-ruby@v1
+      with:
+        ruby-version: ${{ matrix.ruby-version }}
+        bundler-cache: true
+    - run: bundle exec rake

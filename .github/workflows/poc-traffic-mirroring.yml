@@ -1,0 +1,54 @@
+# POC copy of criteo/traffic-mirroring .github/workflows/tests.yml
+# (source commit febb62f1125979ff02d8e0954c762984d677abb7).
+# Changes vs source, nothing else:
+#   - triggers: workflow_dispatch + push on this file
+#   - permissions: contents: read
+#   - runs-on: criteo-k8s (1 jobs)
+#   - actions/checkout: criteo/traffic-mirroring at the pinned commit, no persisted credentials
+name: "[poc] traffic-mirroring: Tests"
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/poc-traffic-mirroring.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+
+  build:
+    name: Build
+    runs-on: criteo-k8s
+    steps:
+
+    - name: Check out code into the Go module directory
+      uses: actions/checkout@v4
+      with:
+        repository: criteo/traffic-mirroring
+        ref: febb62f1125979ff02d8e0954c762984d677abb7
+        persist-credentials: false
+    - name: Set up Go
+      uses: actions/setup-go@v5
+      with:
+        go-version: stable
+
+    - name: Install static libpcap
+      run: .github/scripts/install-libpcap.sh
+
+    - name: Get dependencies
+      run: go mod download
+
+    - name: Build
+      run: go build -v -ldflags "-linkmode external -extldflags -static" -tags=netgo .
+
+    - name: Vet
+      run: go vet ./...
+
+    - name: Test
+      run: go test -v -race ./...
+
+    - name: Check code formatting using gofmt
+      run: test -z "$(gofmt -l . | tee /dev/stderr)"
