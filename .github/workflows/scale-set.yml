@@ -1,0 +1,28 @@
+# Scale test for the new ARC runner scale set "k8s-default"
+# (gha-runner-scale-set, listener-based autoscaling, min 0 / max 6).
+name: k8s scale set test
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  scale:
+    runs-on: k8s-default
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        n: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Runner info
+        run: |
+          echo "job ${{ matrix.n }} on runner: $RUNNER_NAME ($RUNNER_OS/$RUNNER_ARCH)"
+          nproc
+          free -h
+          df -h "$GITHUB_WORKSPACE"
+
+      - name: Hold the runner (forces parallel runners)
+        run: sleep 60
