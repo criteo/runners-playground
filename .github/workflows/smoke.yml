@@ -1,4 +1,5 @@
-# Smoke test for the org-level k8s runner pool (arc-runners, pool "default").
+# Smoke test for the org-level k8s runners (runner scale set "k8s-default",
+# new ARC gha-runner-scale-set; label criteo-k8s).
 name: k8s runner smoke test
 
 on:
@@ -8,7 +9,7 @@ on:
 
 jobs:
   smoke:
-    runs-on: [self-hosted, criteo-k8s]
+    runs-on: criteo-k8s
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -19,7 +20,7 @@ jobs:
           uname -a
           nproc
           free -h
-          df -h /runner/_work
+          df -h "$GITHUB_WORKSPACE"
 
       - name: Artefact
         run: echo "hello from $RUNNER_NAME at $(date -u)" > smoke.txt

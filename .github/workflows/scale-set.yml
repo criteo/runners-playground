@@ -2,9 +2,8 @@
 # (gha-runner-scale-set, listener-based autoscaling, min 0 / max 6).
 name: k8s scale set test
 
+# Manual only: six parallel jobs on every push is wasteful.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 jobs:
