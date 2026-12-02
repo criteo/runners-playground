@@ -3,7 +3,7 @@
 # Changes vs source, nothing else:
 #   - triggers: workflow_dispatch + push on this file
 #   - permissions: contents: read
-#   - runs-on: criteo-k8s (1 jobs)
+#   - runs-on: criteo-k8s-full (1 job)
 #   - actions/checkout: criteo/py-consul at the pinned commit, no persisted credentials
 name: "[poc] py-consul: Python lint and tests"
 
@@ -19,7 +19,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: criteo-k8s
+    runs-on: criteo-k8s-full
     strategy:
       fail-fast: false
       max-parallel: 5
