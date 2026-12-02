@@ -1,13 +1,17 @@
-# POC copy of criteo/criteo-api-sdk-generator .github/workflows/test_scripts.yml
-# (source commit 90ab548). Changes: runs-on criteo-k8s, checkout of the source
-# repo at the pinned commit, read-only token. Uses no secrets.
-name: "[sdkgen] Test Python Scripts"
+# origin: criteo/criteo-api-sdk-generator .github/workflows/test_scripts.yml @ 90ab548
+# Changes vs origin:
+#   - triggers: workflow_dispatch + push on this file
+#   - permissions: contents: read
+#   - runs-on: criteo-k8s
+#   - actions/checkout: criteo/criteo-api-sdk-generator at the pinned commit, read-only token
+#   - uses no secrets
+name: "[criteo-api-sdk-generator] Test Python Scripts"
 
 on:
   push:
     branches: [main]
     paths:
-      - '.github/workflows/sdkgen-test-scripts.yml'
+      - '.github/workflows/criteo-api-sdk-generator_test_scripts.yml'
   workflow_dispatch:
 
 permissions:

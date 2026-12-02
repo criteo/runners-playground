@@ -1,17 +1,16 @@
-# POC copy of criteo/data-aggregation-api .github/workflows/ci.yml
-# (source commit af304b68e2c427f0e1a3813b0d47e06c3d1cf8e9).
-# Changes vs source, nothing else:
+# origin: criteo/data-aggregation-api .github/workflows/ci.yml @ af304b68e2c427f0e1a3813b0d47e06c3d1cf8e9
+# Changes vs origin:
 #   - triggers: workflow_dispatch + push on this file
 #   - permissions: contents: read
-#   - runs-on: criteo-k8s (2 jobs)
+#   - runs-on: criteo-k8s-full (2 jobs)
 #   - actions/checkout: criteo/data-aggregation-api at the pinned commit, no persisted credentials
-name: "[poc] data-aggregation-api: CI"
+name: "[data-aggregation-api] CI"
 
 on:
   push:
     branches: [main]
     paths:
-      - '.github/workflows/poc-data-aggregation-api.yml'
+      - '.github/workflows/data-aggregation-api_ci.yaml'
   workflow_dispatch:
 
 permissions:
@@ -20,7 +19,7 @@ permissions:
 jobs:
   build:
     name: "Lint and test"
-    runs-on: criteo-k8s
+    runs-on: criteo-k8s-full
     steps:
     - uses: actions/checkout@v6
       with:
@@ -42,7 +41,7 @@ jobs:
       run: go build -v ./...
 
   commitlint:
-    runs-on: criteo-k8s
+    runs-on: criteo-k8s-full
     steps:
       - uses: actions/checkout@v6
         with:

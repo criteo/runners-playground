@@ -1,30 +1,31 @@
-# Docker-in-Kata probe on the k8s-dind pool (runs-on: criteo-k8s-dind).
+# Docker-in-Kata probe, `runs-on: criteo-k8s-kata`.
 #
 # The question this answers is the open measurement in
 # ghrunners/docs/docker-in-runners.md: "is vfs fast enough to be usable, not
-# just working?". The pool runs dockerd --storage-driver=vfs inside a Kata
-# micro-VM, privileged (the only combination that starts, see that doc).
+# just working?". docker-in-runners.md measured a dockerd --storage-driver=vfs
+# inside a Kata micro-VM with privileged + runAsUser 0 as the only combination
+# that starts. The k8s-kata template carries exactly that daemon (same pool
+# layout as k8s-dind, which was removed), so this workflow can be pointed at
+# criteo-k8s-kata instead of the deleted criteo-k8s-dind label.
 #
-# One job, one Python version on purpose. The poc-py-consul workflow covers the
+# One job, one Python version on purpose. py-consul_main.yaml covers the
 # 3.10-3.14 matrix on criteo-k8s-full; here every job would pay the vfs penalty
 # again, and duplicating the matrix would only multiply the cost of the answer.
 # py-consul is the workload because it is the one POC workflow that genuinely
 # needs a daemon: its tests start a real Consul container, and nothing else in
 # the suite depends on Docker (54 tests pass, 342 errors without a socket).
 #
-# Changes vs the source workflow (criteo/py-consul, commit 60c331bb):
-#   - triggers: workflow_dispatch + push on this file
+# Changes vs criteo/py-consul main.yml @ 60c331bb:
+#   - triggers: workflow_dispatch only (manual; never runs on push)
 #   - permissions: contents: read
-#   - runs-on: criteo-k8s-dind
+#   - runs-on: criteo-k8s-kata
 #   - matrix: 3.11 only
 #   - actions/checkout: criteo/py-consul at the pinned commit, no credentials
-name: "[dind-probe] py-consul on Kata + dockerd vfs"
+#
+# NOT run today: kept for the later vfs measurement, dispatch it by hand.
+name: "[py-consul] Docker-in-Kata probe (dockerd vfs)"
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/dind-probe-py-consul.yml'
   workflow_dispatch:
 
 permissions:
@@ -32,7 +33,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: criteo-k8s-dind
+    runs-on: criteo-k8s-kata
     # The point is to measure, not to hang: py-consul takes ~130 s on
     # GitHub-hosted. If vfs blows past this, the answer is "not usable".
     timeout-minutes: 30

@@ -1,18 +1,17 @@
-# POC copy of criteo/cluster-pack .github/workflows/main.yml
-# (source commit 199556224453e7eb763ab6d8bee102c94cb863ba).
-# Changes vs source, nothing else:
+# origin: criteo/cluster-pack .github/workflows/main.yml @ 199556224453e7eb763ab6d8bee102c94cb863ba
+# Changes vs origin:
 #   - triggers: workflow_dispatch + push on this file
 #   - permissions: contents: read
 #   - job `standalone_spark3_with_S3` removed (Docker build/compose stack)
-#   - runs-on: criteo-k8s (2 jobs)
+#   - runs-on: criteo-k8s-full (2 jobs)
 #   - actions/checkout: criteo/cluster-pack at the pinned commit, no persisted credentials
-name: "[poc] cluster-pack: CI"
+name: "[cluster-pack] CI"
 
 on:
   push:
     branches: [main]
     paths:
-      - '.github/workflows/poc-cluster-pack.yml'
+      - '.github/workflows/cluster-pack_main.yaml'
   workflow_dispatch:
 
 permissions:
@@ -20,7 +19,7 @@ permissions:
 
 jobs:
   lint:
-    runs-on: criteo-k8s
+    runs-on: criteo-k8s-full
 
     steps:
     - uses: actions/checkout@v2
@@ -45,7 +44,7 @@ jobs:
         mypy --config-file setup.cfg
 
   build:
-    runs-on: criteo-k8s
+    runs-on: criteo-k8s-full
 
     strategy:
       matrix:

@@ -1,18 +1,17 @@
-# POC copy of criteo/node-disruption-controller .github/workflows/test.yaml
-# (source commit 36230fe28145621a61118e88d8bce7b80282c09c).
-# Changes vs source, nothing else:
+# origin: criteo/node-disruption-controller .github/workflows/test.yaml @ 36230fe28145621a61118e88d8bce7b80282c09c
+# Changes vs origin:
 #   - triggers: workflow_dispatch + push on this file
 #   - permissions: contents: read
-#   - runs-on: criteo-k8s (1 jobs)
+#   - runs-on: criteo-k8s-full (1 job)
 #   - actions/checkout@v1 -> v4 (v1 cannot check out another repo into the workspace)
 #   - actions/checkout: criteo/node-disruption-controller at the pinned commit, no persisted credentials
-name: "[poc] node-disruption-controller: Tests"
+name: "[node-disruption-controller] Tests"
 
 on:
   push:
     branches: [main]
     paths:
-      - '.github/workflows/poc-node-disruption-controller.yml'
+      - '.github/workflows/node-disruption-controller_test.yaml'
   workflow_dispatch:
 
 permissions:
@@ -22,7 +21,7 @@ jobs:
 
   build:
     name: Build
-    runs-on: criteo-k8s
+    runs-on: criteo-k8s-full
     steps:
     - name: Set up Go
       uses: actions/setup-go@v5

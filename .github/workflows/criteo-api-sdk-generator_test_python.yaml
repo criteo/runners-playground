@@ -1,0 +1,22 @@
+# origin: criteo/criteo-api-sdk-generator .github/workflows/test_python.yml @ 90ab548
+# Changes vs origin: calls the playground copy of the reusable workflow
+# (criteo-api-sdk-generator__generate_and_test.yaml) instead of _generate_and_test.yml;
+# no secrets ("secrets: inherit" removed).
+name: "[criteo-api-sdk-generator] Test Python Generator"
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/criteo-api-sdk-generator_test_python.yml'
+      - '.github/workflows/criteo-api-sdk-generator__generate_and_test.yaml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: ./.github/workflows/criteo-api-sdk-generator__generate_and_test.yaml
+    with:
+      language: python

@@ -1,17 +1,16 @@
-# POC copy of criteo/openapi-comparator .github/workflows/test.yml
-# (source commit f72c8f08bd384d2eb49df49c1a0d80e3273145eb).
-# Changes vs source, nothing else:
+# origin: criteo/openapi-comparator .github/workflows/test.yml @ f72c8f08bd384d2eb49df49c1a0d80e3273145eb
+# Changes vs origin:
 #   - triggers: workflow_dispatch + push on this file
 #   - permissions: contents: read
-#   - runs-on: criteo-k8s (1 jobs)
+#   - runs-on: criteo-k8s (1 job)
 #   - actions/checkout: criteo/openapi-comparator at the pinned commit, no persisted credentials
-name: "[poc] openapi-comparator: Continuous Integration"
+name: "[openapi-comparator] Continuous Integration"
 
 on:
   push:
     branches: [main]
     paths:
-      - '.github/workflows/poc-openapi-comparator.yml'
+      - '.github/workflows/openapi-comparator_test.yaml'
   workflow_dispatch:
 
 permissions:

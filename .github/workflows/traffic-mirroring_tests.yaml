@@ -1,18 +1,16 @@
-# Same as poc-traffic-mirroring.yml, on the k8s-full pool (Criteo runner image).
-# POC copy of criteo/traffic-mirroring .github/workflows/tests.yml
-# (source commit febb62f1125979ff02d8e0954c762984d677abb7).
-# Changes vs source, nothing else:
+# origin: criteo/traffic-mirroring .github/workflows/tests.yml @ febb62f1125979ff02d8e0954c762984d677abb7
+# Changes vs origin:
 #   - triggers: workflow_dispatch + push on this file
 #   - permissions: contents: read
-#   - runs-on: criteo-k8s (1 jobs)
+#   - runs-on: criteo-k8s-full (1 job)
 #   - actions/checkout: criteo/traffic-mirroring at the pinned commit, no persisted credentials
-name: "[poc-full] traffic-mirroring: Tests"
+name: "[traffic-mirroring] Tests"
 
 on:
   push:
     branches: [main]
     paths:
-      - '.github/workflows/full-traffic-mirroring.yml'
+      - '.github/workflows/traffic-mirroring_tests.yaml'
   workflow_dispatch:
 
 permissions:

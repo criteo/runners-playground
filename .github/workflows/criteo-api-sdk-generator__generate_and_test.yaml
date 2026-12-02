@@ -1,14 +1,13 @@
-# Same as _sdkgen_generate_and_test.yml, on the k8s-full pool (Criteo runner image).
-# POC copy of criteo/criteo-api-sdk-generator .github/workflows/_generate_and_test.yml
-# (source commit 90ab548b2d3ef53b7ff6bc326fae933e226315c2).
+# origin: criteo/criteo-api-sdk-generator .github/workflows/_generate_and_test.yml @ 90ab548b2d3ef53b7ff6bc326fae933e226315c2
 #
-# Changes vs source, nothing else:
-#   - runs-on: criteo-k8s (was ubuntu-24.04)
-#   - checkout of the source repo at the pinned commit (was the current repo)
+# Changes vs origin:
+#   - runs-on: criteo-k8s by default (was ubuntu-24.04); callers override it via
+#     the `pool` input, because runs-on is set here and a caller cannot reach it
+#   - checkout of the origin repo at the pinned commit (was the current repo)
 #   - read-only token, no persisted git credentials
 #   - OAS-artifact and upload-sources inputs removed (only used by push workflows)
 #   - DUMMY test credentials instead of repo secrets (see "Test SDKs")
-name: "[sdkgen-full] Generate And Test SDKs (reusable)"
+name: "[criteo-api-sdk-generator] Generate And Test SDKs (reusable)"
 
 on:
   workflow_call:
@@ -17,13 +16,21 @@ on:
         description: 'Programming language to generate and test (java, python or php).'
         required: true
         type: string
+      pool:
+        description: >-
+          Runner pool label. Use criteo-k8s-kata for php: php-actions/composer
+          builds a Docker image, and criteo-k8s-kata is the only pool that runs a
+          Docker daemon (dind sidecar, dockerd --storage-driver=vfs).
+        required: false
+        type: string
+        default: criteo-k8s
 
 permissions:
   contents: read
 
 jobs:
   generate-and-test:
-    runs-on: criteo-k8s-full
+    runs-on: ${{ inputs.pool }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7

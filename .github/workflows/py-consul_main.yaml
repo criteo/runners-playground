@@ -1,17 +1,16 @@
-# POC copy of criteo/py-consul .github/workflows/main.yml
-# (source commit 60c331bbaaadc53e5f7a9e733487bec887db8470).
-# Changes vs source, nothing else:
+# origin: criteo/py-consul .github/workflows/main.yml @ 60c331bbaaadc53e5f7a9e733487bec887db8470
+# Changes vs origin:
 #   - triggers: workflow_dispatch + push on this file
 #   - permissions: contents: read
 #   - runs-on: criteo-k8s-full (1 job)
 #   - actions/checkout: criteo/py-consul at the pinned commit, no persisted credentials
-name: "[poc] py-consul: Python lint and tests"
+name: "[py-consul] Python lint and tests"
 
 on:
   push:
     branches: [main]
     paths:
-      - '.github/workflows/poc-py-consul.yml'
+      - '.github/workflows/py-consul_main.yaml'
   workflow_dispatch:
 
 permissions:

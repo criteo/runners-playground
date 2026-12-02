@@ -1,17 +1,16 @@
-# POC copy of criteo/netprobify .github/workflows/tox.yml
-# (source commit 151cc2a1e711ddaabb349e6b48186c8ea80e5942).
-# Changes vs source, nothing else:
+# origin: criteo/netprobify .github/workflows/tox.yml @ 151cc2a1e711ddaabb349e6b48186c8ea80e5942
+# Changes vs origin:
 #   - triggers: workflow_dispatch + push on this file
 #   - permissions: contents: read
-#   - runs-on: criteo-k8s (1 jobs)
+#   - runs-on: criteo-k8s-full (1 job)
 #   - actions/checkout: criteo/netprobify at the pinned commit, no persisted credentials
-name: "[poc] netprobify: CI"
+name: "[netprobify] CI"
 
 on:
   push:
     branches: [main]
     paths:
-      - '.github/workflows/poc-netprobify.yml'
+      - '.github/workflows/netprobify_tox.yaml'
   workflow_dispatch:
 
 permissions:
@@ -20,7 +19,7 @@ permissions:
 jobs:
   checks:
 
-    runs-on: criteo-k8s
+    runs-on: criteo-k8s-full
 
     strategy:
         matrix:
