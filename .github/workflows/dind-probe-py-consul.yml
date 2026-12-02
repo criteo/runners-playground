@@ -1,0 +1,87 @@
+# Docker-in-Kata probe on the k8s-dind pool (runs-on: criteo-k8s-dind).
+#
+# The question this answers is the open measurement in
+# ghrunners/docs/docker-in-runners.md: "is vfs fast enough to be usable, not
+# just working?". The pool runs dockerd --storage-driver=vfs inside a Kata
+# micro-VM, privileged (the only combination that starts, see that doc).
+#
+# One job, one Python version on purpose. The poc-py-consul workflow covers the
+# 3.10-3.14 matrix on criteo-k8s-full; here every job would pay the vfs penalty
+# again, and duplicating the matrix would only multiply the cost of the answer.
+# py-consul is the workload because it is the one POC workflow that genuinely
+# needs a daemon: its tests start a real Consul container, and nothing else in
+# the suite depends on Docker (54 tests pass, 342 errors without a socket).
+#
+# Changes vs the source workflow (criteo/py-consul, commit 60c331bb):
+#   - triggers: workflow_dispatch + push on this file
+#   - permissions: contents: read
+#   - runs-on: criteo-k8s-dind
+#   - matrix: 3.11 only
+#   - actions/checkout: criteo/py-consul at the pinned commit, no credentials
+name: "[dind-probe] py-consul on Kata + dockerd vfs"
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/dind-probe-py-consul.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: criteo-k8s-dind
+    # The point is to measure, not to hang: py-consul takes ~130 s on
+    # GitHub-hosted. If vfs blows past this, the answer is "not usable".
+    timeout-minutes: 30
+
+    steps:
+    - name: Docker daemon info
+      run: |
+        echo "== docker info =="
+        docker info 2>&1 | grep -Ei 'server version|storage driver|cgroup|driver' || docker info
+        echo "== storage driver detail =="
+        docker info --format '{{.Driver}}' 2>&1
+
+    - name: Pull timing (cold vfs)
+      run: |
+        start=$(date +%s)
+        docker pull busybox:1.36.1
+        end=$(date +%s)
+        echo "pull busybox:1.36.1 took $((end - start))s"
+        docker run --rm busybox:1.36.1 uname -r
+        echo "== disk after one small image =="
+        df -h /var/lib/docker 2>/dev/null || df -h /
+
+    - uses: actions/checkout@v4
+      with:
+        repository: criteo/py-consul
+        ref: 60c331bbaaadc53e5f7a9e733487bec887db8470
+        persist-credentials: false
+
+    - name: Set up Python 3.11
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade uv tox tox-uv
+
+    - name: Test with tox (timed)
+      run: |
+        start=$(date +%s)
+        tox -e py
+        status=$?
+        end=$(date +%s)
+        echo "::notice title=py-consul tox -e py::took $((end - start))s (exit $status)"
+        exit $status
+
+    - name: Disk and image usage after the run
+      if: always()
+      run: |
+        df -h / | tail -2
+        docker system df 2>&1 || true
+        docker images 2>&1 | head -20 || true
