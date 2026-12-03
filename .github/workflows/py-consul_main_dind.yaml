@@ -1,19 +1,22 @@
 # Docker-in-Kata probe, `runs-on: criteo-k8s-kata`.
 #
-# The question this answers is the open measurement in
-# ghrunners/docs/docker-in-runners.md: "is vfs fast enough to be usable, not
-# just working?". docker-in-runners.md measured a dockerd --storage-driver=vfs
-# inside a Kata micro-VM with privileged + runAsUser 0 as the only combination
-# that starts. The k8s-kata template carries exactly that daemon (same pool
-# layout as k8s-dind, which was removed), so this workflow can be pointed at
-# criteo-k8s-kata instead of the deleted criteo-k8s-dind label.
+# Measures whether the Docker daemon in the Kata micro-VM is fast enough to be
+# usable. The daemon itself is not in question: `k8s-kata` carries a privileged
+# dind sidecar (runAsUser 0), and since 2026-12-03 it runs `overlayfs` instead
+# of `vfs`, because the pool template maps virtio-fs xattrs so overlay can set
+# its `trusted.overlay.*` attributes.
+#
+# Result of the first `overlayfs` run (2026-12-03, run 47149951778): 396 tests
+# passed in 465 s, job 8 m 52 s — versus 72% of the suite in 28.9 min under
+# `vfs`, and ~130 s on GitHub-hosted. Kept as the regression measurement.
 #
 # One job, one Python version on purpose. py-consul_main.yaml covers the
-# 3.10-3.14 matrix on criteo-k8s-full; here every job would pay the vfs penalty
-# again, and duplicating the matrix would only multiply the cost of the answer.
-# py-consul is the workload because it is the one POC workflow that genuinely
-# needs a daemon: its tests start a real Consul container, and nothing else in
-# the suite depends on Docker (54 tests pass, 342 errors without a socket).
+# 3.10-3.14 matrix on criteo-k8s-full; here every job would pay the Docker
+# penalty again, and duplicating the matrix would only multiply the cost of the
+# answer. py-consul is the workload because it is the one POC workflow that
+# genuinely needs a daemon: its tests start a real Consul container, and
+# nothing else in the suite depends on Docker (54 tests pass, 342 errors
+# without a socket).
 #
 # Changes vs criteo/py-consul main.yml @ 60c331bb:
 #   - triggers: workflow_dispatch only (manual; never runs on push)
@@ -21,9 +24,7 @@
 #   - runs-on: criteo-k8s-kata
 #   - matrix: 3.11 only
 #   - actions/checkout: criteo/py-consul at the pinned commit, no credentials
-#
-# NOT run today: kept for the later vfs measurement, dispatch it by hand.
-name: "[py-consul] Docker-in-Kata probe (dockerd vfs)"
+name: "[py-consul] Docker-in-Kata probe"
 
 on:
   workflow_dispatch:
@@ -35,7 +36,8 @@ jobs:
   build:
     runs-on: criteo-k8s-kata
     # The point is to measure, not to hang: py-consul takes ~130 s on
-    # GitHub-hosted. If vfs blows past this, the answer is "not usable".
+    # GitHub-hosted and 465 s here on overlayfs. If a driver change blows past
+    # this, the answer is "not usable".
     timeout-minutes: 30
 
     steps:
@@ -46,7 +48,7 @@ jobs:
         echo "== storage driver detail =="
         docker info --format '{{.Driver}}' 2>&1
 
-    - name: Pull timing (cold vfs)
+    - name: Pull timing (cold)
       run: |
         start=$(date +%s)
         docker pull busybox:1.36.1
