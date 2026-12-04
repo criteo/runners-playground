@@ -1,6 +1,6 @@
 # origin: criteo/ocserv-exporter .github/workflows/ci.yml @ c828372427acc01b698c83f084425508edb16873
 #
-# Round 5 (group B — newest Go in the org, 1.27, + golangci-lint v9).
+# Newest Go in the org (1.27) plus golangci-lint v9.
 # Changes vs origin:
 #   - triggers: workflow_dispatch + push on this file
 #   - runs-on: criteo-k8s (was ubuntu-latest; it is a small Go build)
@@ -11,13 +11,13 @@
 #     instead of `node-version:`), needs full history and only makes sense on
 #     push/pull_request. Keeping it would test the typo, not the platform —
 #     that was already recorded in round 2 (data-aggregation-api).
-name: "[r5][ocserv-exporter] Lint and test"
+name: "[ocserv-exporter] Lint and test"
 
 on:
   push:
     branches: [main]
     paths:
-      - '.github/workflows/r5-ocserv-exporter_ci.yaml'
+      - '.github/workflows/ocserv-exporter_ci.yaml'
   workflow_dispatch:
 
 permissions:

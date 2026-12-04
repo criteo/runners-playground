@@ -1,8 +1,9 @@
 # origin: criteo/netbox-network-cmdb .github/workflows/ci.yml @ 246e1e0307dc608e68cb9a24f6a1eb8914a1e530
 #
-# Round 5 (group C — Docker). Changes vs origin:
+# Lint-only half of a workflow whose tests need Docker. Changes vs origin:
 #   - triggers: workflow_dispatch + push on this file
-#   - runs-on: criteo-k8s-full (was ubuntu-latest)
+#   - runs-on: criteo-k8s (was ubuntu-latest): only pip-installed linters
+#     (ruff/black/isort), no system tooling
 #   - actions/checkout: criteo/netbox-network-cmdb at the pinned commit, no
 #     persisted credentials
 #   - permissions: contents: read
@@ -11,13 +12,13 @@
 #     Docker-free half of this workflow.
 #   - the commitlint job is DROPPED: it only makes sense on push/pull_request
 #     with full history, and its `node_version:` input is an upstream typo.
-name: "[r5][netbox-network-cmdb] Lint (Docker steps removed)"
+name: "[netbox-network-cmdb] Lint (Docker steps removed)"
 
 on:
   push:
     branches: [main]
     paths:
-      - '.github/workflows/r5-netbox-network-cmdb_ci.yaml'
+      - '.github/workflows/netbox-network-cmdb_ci.yaml'
   workflow_dispatch:
 
 permissions:
@@ -25,7 +26,7 @@ permissions:
 
 jobs:
   checks:
-    runs-on: criteo-k8s-full
+    runs-on: criteo-k8s
     steps:
       - uses: actions/checkout@v3
         with:

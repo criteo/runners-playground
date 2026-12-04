@@ -1,8 +1,11 @@
 # origin: criteo/hwbench .github/workflows/python-check.yml @ 3322139b10535f528187da2e3aaa6570ae5952c0
 #
-# Round 5 (group A). Changes vs origin:
+# Matrix fan-out over 3 interpreters, via setup-uv. Changes vs origin:
 #   - triggers: workflow_dispatch + push on this file (origin is pull_request only)
 #   - runs-on: criteo-k8s-full (was ubuntu-latest); timeout 10 -> 20 min
+#     Deliberately NOT criteo-k8s: `make check_ci` needs `make`, and the base
+#     actions-runner image has none (that is what failed node-disruption-controller
+#     at "make: command not found"). A predictable image failure buys no data.
 #   - checkout: criteo/hwbench at the pinned commit, fetch-depth 10, no
 #     persisted credentials
 #   - the "every commit in the PR" loop is rewritten: the origin derives the
@@ -10,13 +13,13 @@
 #     exist on workflow_dispatch. The range is now the last N commits of the
 #     pinned checkout (N = the `commits` input, default 1).
 #   - permissions: contents: read
-name: "[r5][hwbench] Python check"
+name: "[hwbench] Python check"
 
 on:
   push:
     branches: [main]
     paths:
-      - '.github/workflows/r5-hwbench_python-check.yaml'
+      - '.github/workflows/hwbench_python-check.yaml'
   workflow_dispatch:
     inputs:
       commits:

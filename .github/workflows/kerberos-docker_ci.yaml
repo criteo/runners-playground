@@ -1,6 +1,6 @@
 # origin: criteo/kerberos-docker .github/workflows/ci.yml @ aaae7b82b4ea6ea4cf9c886fccfc23ec415f19e1
 #
-# Round 5 (group C — the real Docker-in-Kata test: buildx + QEMU + compose).
+# Docker-in-Kata test: buildx + QEMU + Docker Compose.
 # Changes vs origin:
 #   - triggers: workflow_dispatch + push on this file (origin is push main only)
 #   - runs-on: criteo-k8s-kata (was ubuntu-24.04) — the only pool with a Docker
@@ -13,13 +13,13 @@
 #     `outputs: type=docker,dest=/tmp/minimal-ubuntu.tar` + `load: true`, so it
 #     does NOT push anywhere — it only loads the image into the local daemon.
 #   - `make test` / `make install` are the repo's own Docker Compose stack.
-name: "[r5][kerberos-docker] CI"
+name: "[kerberos-docker] CI"
 
 on:
   push:
     branches: [main]
     paths:
-      - '.github/workflows/r5-kerberos-docker_ci.yaml'
+      - '.github/workflows/kerberos-docker_ci.yaml'
   workflow_dispatch:
 
 permissions:

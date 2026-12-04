@@ -1,9 +1,11 @@
 # origin: criteo/fromconfig .github/workflows/ci.yml @ 721ff5a72530b1718d2bcd884f673165f8ac937d
 #
-# Round 5 (group A — matrix fan-out, 4 jobs).
+# Matrix fan-out: 4 Python versions, to exercise scale-up.
 # Changes vs origin:
 #   - triggers: workflow_dispatch + push on this file
-#   - runs-on: criteo-k8s (was ubuntu-latest)
+#   - runs-on: criteo-k8s-full (was ubuntu-latest)
+#     Deliberately not criteo-k8s: the job runs `make venv-lint-test`, and the
+#     base actions-runner image has no `make`.
 #   - actions/checkout: criteo/fromconfig at the pinned commit, no persisted
 #     credentials (was the current repo)
 #   - permissions: contents: read
@@ -11,13 +13,13 @@
 #     (3.6, 3.7, 3.8, 3.9). Python 3.6/3.7 are EOL and setup-python may fail to
 #     provision them on a modern Ubuntu: that failure is a POC result, not a
 #     porting bug — do not "fix" it here.
-name: "[r5][fromconfig] CI"
+name: "[fromconfig] CI"
 
 on:
   push:
     branches: [main]
     paths:
-      - '.github/workflows/r5-fromconfig_ci.yaml'
+      - '.github/workflows/fromconfig_ci.yaml'
   workflow_dispatch:
 
 permissions:
@@ -25,7 +27,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: criteo-k8s
+    runs-on: criteo-k8s-full
     strategy:
       matrix:
         python-version: [3.6, 3.7, 3.8, 3.9]

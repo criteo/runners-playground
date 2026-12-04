@@ -1,6 +1,6 @@
 # origin: criteo/marathon-capabilities-plugin .github/workflows/ci.yml @ 195ed569297efe3b701c3a2e6aabdc169d88ea98
 #
-# Round 5 (group B — first sbt/Scala job).
+# First sbt/Scala job.
 # Changes vs origin:
 #   - triggers: workflow_dispatch + push on this file (origin is pull_request only)
 #   - runs-on: criteo-k8s-full (was ubuntu-latest) — sbt + Ivy/Coursier caches
@@ -12,13 +12,13 @@
 #     REMOVED: v2-preview is retired by GitHub and the artifact is not needed to
 #     prove the build. `identify_artifact.sh` is kept because it exercises the
 #     repo's own script.
-name: "[r5][marathon-capabilities-plugin] Test"
+name: "[marathon-capabilities-plugin] Test"
 
 on:
   push:
     branches: [main]
     paths:
-      - '.github/workflows/r5-marathon-capabilities-plugin_ci.yaml'
+      - '.github/workflows/marathon-capabilities-plugin_ci.yaml'
   workflow_dispatch:
 
 permissions:

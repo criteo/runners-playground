@@ -1,6 +1,6 @@
 # origin: criteo/garmadon .github/workflows/build.yml @ ea8ca347445f02a348ca0d943a445f0380e93e84
 #
-# Round 5 (group B — first real Maven job; all previous Java was Gradle).
+# First Maven job: the other Java workflows here use Gradle.
 # Changes vs origin:
 #   - triggers: workflow_dispatch + push on this file
 #   - runs-on: criteo-k8s-full (was ubuntu-latest)
@@ -9,13 +9,13 @@
 #   - permissions: contents: read
 #   - steps unchanged: setup-java 8 (adopt) with `cache: maven`, then
 #     `mvn -B package --file pom.xml`. The maven cache is part of what we test.
-name: "[r5][garmadon] Java CI with Maven"
+name: "[garmadon] Java CI with Maven"
 
 on:
   push:
     branches: [main]
     paths:
-      - '.github/workflows/r5-garmadon_build.yaml'
+      - '.github/workflows/garmadon_build.yaml'
   workflow_dispatch:
 
 permissions:

@@ -19,12 +19,15 @@ bare label.
 ## Workflow files
 
 Workflows must live directly in `.github/workflows/` (GitHub does not discover
-subdirectories), so the rounds are separated by filename prefix.
+subdirectories). One file per upstream workflow, named after **its origin**:
 
-| Prefix | Round | What |
-| --- | --- | --- |
-| `<repo>_<workflow>.yaml` | 1–4 (2026-12-01 → 12-03) | First POC batch: 12 workflows from 9 repos, incl. the Docker-in-kata probes |
-| `r5-<repo>_<workflow>.yaml` | 5 (2026-12-03) | Second batch: 12 workflows, file names distinct from rounds 1–4 |
+```
+<origin-repo>_<origin-workflow>.yaml
+```
+
+So `netprobify/tox.yml` becomes `netprobify_tox.yaml`, and a repo with two
+workflows keeps both (`ocserv-exporter_ci.yaml`, ...). The file name says what it
+mirrors, with no ordering or batching in it.
 
 Each file starts with an `# origin:` header giving the source repo, the source
 workflow and the **pinned commit**, then `# Changes vs origin:` listing every
@@ -33,8 +36,13 @@ deviation. Porting rules: read-only only (`permissions: contents: read`, no
 pinned commit with `persist-credentials: false`, `workflow_dispatch` plus a path
 filtered `push` so runs stay independent.
 
-Round 5 sources and rationale live in the workspace repo:
-`docs/poc-workflows-round5-candidates.md`.
+### Choosing a pool
+
+Pick the smallest pool that can run the job. The base `actions-runner` image is
+minimal — no `make`, no `java`, no `node` — so anything calling `make` or a
+build tool from `PATH` needs `criteo-k8s-full` (the Criteo image). Things that
+provision their own toolchain (setup-node, setup-go, setup-python, setup-uv) and
+only run pip/npm-installed tools are fine on `criteo-k8s`.
 
 ## Linting
 

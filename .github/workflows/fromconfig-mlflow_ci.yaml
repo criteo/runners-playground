@@ -1,21 +1,23 @@
 # origin: criteo/fromconfig-mlflow .github/workflows/ci.yml @ 7a5153db1dfd86635087261cc434a034079ec14d
 #
-# Round 5 (group A). Changes vs origin:
+# Matrix fan-out (a single version upstream). Changes vs origin:
 #   - triggers: workflow_dispatch + push on this file
-#   - runs-on: criteo-k8s (was ubuntu-20.04)
+#   - runs-on: criteo-k8s-full (was ubuntu-20.04)
+#     Deliberately not criteo-k8s: the job runs `make venv-lint-test`, and the
+#     base actions-runner image has no `make`.
 #   - actions/checkout: criteo/fromconfig-mlflow at the pinned commit, no
 #     persisted credentials
 #   - permissions: contents: read
 #   - origin pins ubuntu-20.04 "latest version supporting Python 3.6"; our
 #     runner image is 24.04-based, so 3.6 provisioning may fail. That is a
 #     POC result to record, not a porting bug.
-name: "[r5][fromconfig-mlflow] CI"
+name: "[fromconfig-mlflow] CI"
 
 on:
   push:
     branches: [main]
     paths:
-      - '.github/workflows/r5-fromconfig-mlflow_ci.yaml'
+      - '.github/workflows/fromconfig-mlflow_ci.yaml'
   workflow_dispatch:
 
 permissions:
@@ -23,7 +25,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: criteo-k8s
+    runs-on: criteo-k8s-full
     strategy:
       matrix:
         python-version: [3.6]

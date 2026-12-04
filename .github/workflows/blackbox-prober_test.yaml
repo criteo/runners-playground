@@ -1,6 +1,6 @@
 # origin: criteo/blackbox-prober .github/workflows/test.yml @ 75c40e66b0369a2327b464893b05adb071b32f2e
 #
-# Round 5 (group B — expected failure, documents an upstream pattern).
+# Expected failure: documents an upstream pattern (checkout@v1).
 # Changes vs origin:
 #   - triggers: workflow_dispatch + push on this file (origin: pull_request+push)
 #   - runs-on: criteo-k8s-full (was ubuntu-latest)
@@ -12,13 +12,13 @@
 #     expected to fail there; the result is the finding.
 #   - NOTE: setup-go runs before checkout, so the failing step is checkout, not
 #     the Go setup.
-name: "[r5][blackbox-prober] Tests (expected failure: checkout@v1)"
+name: "[blackbox-prober] Tests (expected failure: checkout@v1)"
 
 on:
   push:
     branches: [main]
     paths:
-      - '.github/workflows/r5-blackbox-prober_test.yaml'
+      - '.github/workflows/blackbox-prober_test.yaml'
   workflow_dispatch:
 
 permissions:
