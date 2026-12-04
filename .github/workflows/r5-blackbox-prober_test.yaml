@@ -1,0 +1,53 @@
+# origin: criteo/blackbox-prober .github/workflows/test.yml @ 75c40e66b0369a2327b464893b05adb071b32f2e
+#
+# Round 5 (group B — expected failure, documents an upstream pattern).
+# Changes vs origin:
+#   - triggers: workflow_dispatch + push on this file (origin: pull_request+push)
+#   - runs-on: criteo-k8s-full (was ubuntu-latest)
+#   - permissions: contents: read
+#   - the `upload-artifact` step is REMOVED (retired @master, not needed).
+#   - `actions/checkout@v1` is KEPT ON PURPOSE: v1 cannot check out a different
+#     repository into the workspace (same failure node-disruption-controller
+#     hit in round 2), and this repo is the second occurrence. The job is
+#     expected to fail there; the result is the finding.
+#   - NOTE: setup-go runs before checkout, so the failing step is checkout, not
+#     the Go setup.
+name: "[r5][blackbox-prober] Tests (expected failure: checkout@v1)"
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/r5-blackbox-prober_test.yaml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build
+    runs-on: criteo-k8s-full
+    steps:
+    - name: Set up Go
+      uses: actions/setup-go@v5
+      with:
+        go-version: '1.24.11'
+        check-latest: true
+    - name: Check out code into the Go module directory
+      uses: actions/checkout@v1
+      with:
+        repository: criteo/blackbox-prober
+        ref: 75c40e66b0369a2327b464893b05adb071b32f2e
+    - name: Get dependencies
+      run: |
+        go get -v -t -d ./...
+        if [ -f Gopkg.toml ]; then
+            curl https://raw.githubusercontent.com/golang/dep/master/install.sh | sh
+            dep ensure
+        fi
+    - name: Build
+      run: make build_linux
+    - name: Test
+      run: |
+        make test

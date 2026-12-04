@@ -1,0 +1,41 @@
+# origin: criteo/knife-changelog .github/workflows/ci.yml @ 1bc750188ebee7ffeb00dd50cd5ed5337b21196f
+#
+# Round 5 (group B — ruby/setup-ruby + bundler-cache, which failed on the
+# minimal image in round 2 because /opt/hostedtoolcache was not writable).
+# Changes vs origin:
+#   - triggers: workflow_dispatch + push on this file
+#   - runs-on: criteo-k8s-full (was ubuntu-latest)
+#   - actions/checkout: criteo/knife-changelog at the pinned commit, no
+#     persisted credentials
+#   - permissions: contents: read
+#   - steps unchanged: ruby/setup-ruby@v1 (3.1, bundler-cache: true) then
+#     `bundle exec rake` (= rspec).
+name: "[r5][knife-changelog] Tests"
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/r5-knife-changelog_ci.yaml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: criteo-k8s-full
+    strategy:
+      matrix:
+        ruby-version: ['3.1']
+    steps:
+    - uses: actions/checkout@v2
+      with:
+        repository: criteo/knife-changelog
+        ref: 1bc750188ebee7ffeb00dd50cd5ed5337b21196f
+        persist-credentials: false
+    - uses: ruby/setup-ruby@v1
+      with:
+        ruby-version: ${{ matrix.ruby-version }}
+        bundler-cache: true
+    - run: bundle exec rake

@@ -1,0 +1,53 @@
+# origin: criteo/netbox-network-cmdb .github/workflows/ci.yml @ 246e1e0307dc608e68cb9a24f6a1eb8914a1e530
+#
+# Round 5 (group C — Docker). Changes vs origin:
+#   - triggers: workflow_dispatch + push on this file
+#   - runs-on: criteo-k8s-full (was ubuntu-latest)
+#   - actions/checkout: criteo/netbox-network-cmdb at the pinned commit, no
+#     persisted credentials
+#   - permissions: contents: read
+#   - the two Docker steps (`make test` / `make destroy`) are REMOVED: they need
+#     a Docker daemon, which only the kata pool has. The lint job is the cheap,
+#     Docker-free half of this workflow.
+#   - the commitlint job is DROPPED: it only makes sense on push/pull_request
+#     with full history, and its `node_version:` input is an upstream typo.
+name: "[r5][netbox-network-cmdb] Lint (Docker steps removed)"
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/r5-netbox-network-cmdb_ci.yaml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: criteo-k8s-full
+    steps:
+      - uses: actions/checkout@v3
+        with:
+          repository: criteo/netbox-network-cmdb
+          ref: 246e1e0307dc608e68cb9a24f6a1eb8914a1e530
+          persist-credentials: false
+
+      - name: Set up Python 3.9
+        uses: actions/setup-python@v3
+        with:
+          python-version: 3.9
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install black isort ruff
+
+      - name: Lint with Ruff
+        run: ruff check .
+
+      - name: Lint with Black
+        run: black . --check --diff
+
+      - name: Lint with isort
+        run: isort . --check --diff

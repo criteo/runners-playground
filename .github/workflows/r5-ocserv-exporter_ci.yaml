@@ -1,0 +1,49 @@
+# origin: criteo/ocserv-exporter .github/workflows/ci.yml @ c828372427acc01b698c83f084425508edb16873
+#
+# Round 5 (group B — newest Go in the org, 1.27, + golangci-lint v9).
+# Changes vs origin:
+#   - triggers: workflow_dispatch + push on this file
+#   - runs-on: criteo-k8s (was ubuntu-latest; it is a small Go build)
+#   - actions/checkout: criteo/ocserv-exporter at the pinned commit, no
+#     persisted credentials
+#   - permissions: contents: read
+#   - the commitlint job is DROPPED: it has an upstream typo (`node_version:`
+#     instead of `node-version:`), needs full history and only makes sense on
+#     push/pull_request. Keeping it would test the typo, not the platform —
+#     that was already recorded in round 2 (data-aggregation-api).
+name: "[r5][ocserv-exporter] Lint and test"
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/r5-ocserv-exporter_ci.yaml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: "Lint and test"
+    runs-on: criteo-k8s
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: criteo/ocserv-exporter
+          ref: c828372427acc01b698c83f084425508edb16873
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@v6
+        with:
+          go-version: "1.27.1"
+
+      - name: Run golangci-lint
+        uses: golangci/golangci-lint-action@v9
+
+      - name: Test
+        run: go test -v ./...
+
+      - name: Build
+        run: go build -v ./...

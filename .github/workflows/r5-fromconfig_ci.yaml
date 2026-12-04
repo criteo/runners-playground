@@ -1,0 +1,44 @@
+# origin: criteo/fromconfig .github/workflows/ci.yml @ 721ff5a72530b1718d2bcd884f673165f8ac937d
+#
+# Round 5 (group A — matrix fan-out, 4 jobs).
+# Changes vs origin:
+#   - triggers: workflow_dispatch + push on this file
+#   - runs-on: criteo-k8s (was ubuntu-latest)
+#   - actions/checkout: criteo/fromconfig at the pinned commit, no persisted
+#     credentials (was the current repo)
+#   - permissions: contents: read
+#   - steps unchanged: setup-python + `make venv-lint-test`, matrix kept as-is
+#     (3.6, 3.7, 3.8, 3.9). Python 3.6/3.7 are EOL and setup-python may fail to
+#     provision them on a modern Ubuntu: that failure is a POC result, not a
+#     porting bug — do not "fix" it here.
+name: "[r5][fromconfig] CI"
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/r5-fromconfig_ci.yaml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: criteo-k8s
+    strategy:
+      matrix:
+        python-version: [3.6, 3.7, 3.8, 3.9]
+    steps:
+    - uses: actions/checkout@v2
+      with:
+        repository: criteo/fromconfig
+        ref: 721ff5a72530b1718d2bcd884f673165f8ac937d
+        persist-credentials: false
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v2
+      with:
+        python-version: ${{ matrix.python-version }}
+    - name: Install, lint and unit tests
+      run: |
+        make venv-lint-test

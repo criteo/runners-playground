@@ -1,0 +1,44 @@
+# origin: criteo/newman-server .github/workflows/node.js.yml @ 6f252c204ee8e079abbdb385b98e67f026498af7
+#
+# Round 5 (group B — plain npm project: ci/lint/check/test).
+# Changes vs origin:
+#   - triggers: workflow_dispatch + push on this file
+#   - runs-on: criteo-k8s-full (was ubuntu-latest)
+#   - actions/checkout: criteo/newman-server at the pinned commit, no persisted
+#     credentials
+#   - permissions: contents: read
+#   - steps unchanged: setup-node 20.x with `cache: npm`, npm ci, lint, check,
+#     test. Node 20 is on `criteo-k8s-full` (the Criteo image carries Node).
+name: "[r5][newman-server] Node.js CI"
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/r5-newman-server_node.js.yaml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: criteo-k8s-full
+    strategy:
+      matrix:
+        node-version: [20.x]
+    steps:
+    - uses: actions/checkout@v6
+      with:
+        repository: criteo/newman-server
+        ref: 6f252c204ee8e079abbdb385b98e67f026498af7
+        persist-credentials: false
+    - name: Use Node.js ${{ matrix.node-version }}
+      uses: actions/setup-node@v6
+      with:
+        node-version: ${{ matrix.node-version }}
+        cache: 'npm'
+    - run: npm ci
+    - run: npm run lint
+    - run: npm run check
+    - run: npm test

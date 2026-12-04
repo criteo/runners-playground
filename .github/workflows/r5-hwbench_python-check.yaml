@@ -1,0 +1,65 @@
+# origin: criteo/hwbench .github/workflows/python-check.yml @ 3322139b10535f528187da2e3aaa6570ae5952c0
+#
+# Round 5 (group A). Changes vs origin:
+#   - triggers: workflow_dispatch + push on this file (origin is pull_request only)
+#   - runs-on: criteo-k8s-full (was ubuntu-latest); timeout 10 -> 20 min
+#   - checkout: criteo/hwbench at the pinned commit, fetch-depth 10, no
+#     persisted credentials
+#   - the "every commit in the PR" loop is rewritten: the origin derives the
+#     commit range from github.event.pull_request.{base,head}.sha, which do not
+#     exist on workflow_dispatch. The range is now the last N commits of the
+#     pinned checkout (N = the `commits` input, default 1).
+#   - permissions: contents: read
+name: "[r5][hwbench] Python check"
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/r5-hwbench_python-check.yaml'
+  workflow_dispatch:
+    inputs:
+      commits:
+        description: 'How many recent commits of the pinned checkout to check'
+        default: '1'
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Check that every commit works
+    runs-on: criteo-k8s-full
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13", "3.14"]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          repository: criteo/hwbench
+          ref: 3322139b10535f528187da2e3aaa6570ae5952c0
+          fetch-depth: 10
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Set up Python ${{ matrix.python-version }}
+        run: uv python install ${{ matrix.python-version }}
+
+      - name: Test the last commits for Python ${{ matrix.python-version }}
+        env:
+          NCOMMITS: ${{ inputs.commits || '1' }}
+        run: |
+          COMMITS=$(git rev-list --max-count="${NCOMMITS}" HEAD)
+          for commit in $COMMITS; do
+            git checkout $commit || exit 1
+            git show --no-patch --format='Testing commit %h %s'
+            make check_ci bundle || exit 1
+          done

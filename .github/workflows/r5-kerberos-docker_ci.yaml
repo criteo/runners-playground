@@ -1,0 +1,94 @@
+# origin: criteo/kerberos-docker .github/workflows/ci.yml @ aaae7b82b4ea6ea4cf9c886fccfc23ec415f19e1
+#
+# Round 5 (group C — the real Docker-in-Kata test: buildx + QEMU + compose).
+# Changes vs origin:
+#   - triggers: workflow_dispatch + push on this file (origin is push main only)
+#   - runs-on: criteo-k8s-kata (was ubuntu-24.04) — the only pool with a Docker
+#     daemon (privileged dind sidecar, overlayfs, inside a kata micro-VM)
+#   - timeout-minutes: 30 (kata is ~2.5-3x slower; origin has none)
+#   - actions/checkout: criteo/kerberos-docker at the pinned commit, no persisted
+#     credentials
+#   - permissions: contents: read
+#   - steps otherwise unchanged. `build-push-action` runs with
+#     `outputs: type=docker,dest=/tmp/minimal-ubuntu.tar` + `load: true`, so it
+#     does NOT push anywhere — it only loads the image into the local daemon.
+#   - `make test` / `make install` are the repo's own Docker Compose stack.
+name: "[r5][kerberos-docker] CI"
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/r5-kerberos-docker_ci.yaml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: criteo-k8s-kata
+    timeout-minutes: 30
+    strategy:
+      matrix:
+        os: [ubuntu] # centos
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+        with:
+          repository: criteo/kerberos-docker
+          ref: aaae7b82b4ea6ea4cf9c886fccfc23ec415f19e1
+          persist-credentials: false
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker
+        uses: docker/setup-buildx-action@v3
+
+      - name: Install Docker Compose
+        run: |
+          DOCKER_COMPOSE_VERSION="2.39.2"
+          sudo curl -L "https://github.com/docker/compose/releases/download/v$DOCKER_COMPOSE_VERSION/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose
+          sudo chmod +x /usr/local/bin/docker-compose
+          docker-compose --version
+
+      # Local image not recognized in GitHub Actions Workflow else
+      - name: Build minimal Ubuntu base docker image
+        uses: docker/build-push-action@v4
+        with:
+          context: .
+          file: ./build-template/krb5-ubuntu/Dockerfile.template
+          tags:
+            minimal-ubuntu:latest
+          outputs: type=docker,dest=/tmp/minimal-ubuntu.tar
+          load: true
+
+      - name: Load minimal Ubuntu docker image
+        run: |
+          docker load --input /tmp/minimal-ubuntu.tar
+          docker image ls -a
+
+      - name: Prepare host machine
+        run: |
+          ./.ci/install.sh && \
+          make gen-conf OS_CONTAINER=${{ matrix.os }}
+
+      - name: Install project
+        # DOCKER_BUILDKIT=0 to avoid ERROR load metadata for docker.io/library/minimal-ubuntu
+        run: |
+          make install OS_CONTAINER=${{ matrix.os }} DEBUG=true DOCKER_BUILDKIT=0
+
+      - name: Check version
+        run: .ci/check-version.sh
+
+      - name: Test
+        run: make test
+
+      - name: Finish
+        run: |
+          cat /tmp/krb5-test-${{ matrix.os }}.log && \
+          ls -lR && \
+          ./script/inspect.sh && \
+          ./.ci/check-version.sh

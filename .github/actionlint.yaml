@@ -1,0 +1,11 @@
+# actionlint configuration for criteo/runners-playground
+#
+# The `runs-on` labels are the ARC scale-set names installed in the preprod
+# vcluster, so they are not the GitHub-hosted label set that actionlint knows.
+# Same for the "action is too old" diagnostics: the POC deliberately keeps the
+# upstream action versions so we test what Criteo teams actually run.
+self-hosted-runner:
+  labels:
+    - criteo-k8s
+    - criteo-k8s-full
+    - criteo-k8s-kata

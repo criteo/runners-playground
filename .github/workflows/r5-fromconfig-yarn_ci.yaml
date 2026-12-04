@@ -1,0 +1,42 @@
+# origin: criteo/fromconfig-yarn .github/workflows/ci.yml @ 9761c62002cc6ea7c97814bd5ccdbfa60613cbc7
+#
+# Round 5 (group A). Changes vs origin:
+#   - triggers: workflow_dispatch + push on this file
+#   - runs-on: criteo-k8s (was ubuntu-latest)
+#   - actions/checkout: criteo/fromconfig-yarn at the pinned commit, no
+#     persisted credentials
+#   - permissions: contents: read
+#   - NOTE: the origin matrix is a single entry ([3.6]), not 4 like
+#     criteo/fromconfig. Kept as-is; the fan-out value is in running it
+#     alongside the other two fromconfig repos.
+name: "[r5][fromconfig-yarn] CI"
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/r5-fromconfig-yarn_ci.yaml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: criteo-k8s
+    strategy:
+      matrix:
+        python-version: [3.6]
+    steps:
+    - uses: actions/checkout@v2
+      with:
+        repository: criteo/fromconfig-yarn
+        ref: 9761c62002cc6ea7c97814bd5ccdbfa60613cbc7
+        persist-credentials: false
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v2
+      with:
+        python-version: ${{ matrix.python-version }}
+    - name: Install, lint and unit tests
+      run: |
+        make venv-lint-test
