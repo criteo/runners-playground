@@ -9,10 +9,12 @@
 #   - actions/checkout: criteo/fromconfig at the pinned commit, no persisted
 #     credentials (was the current repo)
 #   - permissions: contents: read
-#   - steps unchanged: setup-python + `make venv-lint-test`, matrix kept as-is
-#     (3.6, 3.7, 3.8, 3.9). Python 3.6/3.7 are EOL and setup-python may fail to
-#     provision them on a modern Ubuntu: that failure is a POC result, not a
-#     porting bug — do not "fix" it here.
+#   - steps unchanged: setup-python + `make venv-lint-test`.
+#   - matrix reduced from (3.6, 3.7, 3.8, 3.9) to (3.8, 3.9). Not a preference:
+#     actions/python-versions publishes no Ubuntu 24.04 build for 3.6 (only
+#     18.04/20.04) or 3.7 (only 20.04/22.04), and setup-python matches on
+#     platform version, so those legs can never install on this runner. 3.6/3.7
+#     are EOL upstream as well.
 name: "[fromconfig] CI"
 
 on:
@@ -30,7 +32,7 @@ jobs:
     runs-on: criteo-k8s-full
     strategy:
       matrix:
-        python-version: [3.6, 3.7, 3.8, 3.9]
+        python-version: [3.8, 3.9]
     steps:
     - uses: actions/checkout@v2
       with:

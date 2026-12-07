@@ -7,6 +7,8 @@
 #   - read-only token, no persisted git credentials
 #   - OAS-artifact and upload-sources inputs removed (only used by push workflows)
 #   - DUMMY test credentials instead of repo secrets (see "Test SDKs")
+#   - php: php-actions/composer@v6 replaced by apt php-cli + composer (see the
+#     step comment); the php caller therefore needs no Docker pool.
 name: "[criteo-api-sdk-generator] Generate And Test SDKs (reusable)"
 
 on:
@@ -18,9 +20,9 @@ on:
         type: string
       pool:
         description: >-
-          Runner pool label. Use criteo-k8s-kata for php: php-actions/composer
-          builds a Docker image, and criteo-k8s-kata is the only pool that runs a
-          Docker daemon (dind sidecar, dockerd --storage-driver=vfs).
+          Runner pool label. Any pool works now: the PHP step installs php-cli
+          and composer from apt instead of running the php-actions/composer
+          Docker image, so no Docker daemon is needed.
         required: false
         type: string
         default: criteo-k8s
@@ -53,13 +55,18 @@ jobs:
         with:
           python-version: '3.9'
 
+      # The origin uses php-actions/composer@v6, a Docker action that execs
+      # `composer` inside its own image and fails with
+      # "composer: Permission denied" (exit 126). Ubuntu packages both, and the
+      # Criteo apt mirror serves them, so call composer directly: no Docker
+      # daemon, no kata pool, and the repo's own scripts (which run
+      # `composer install` / `composer test`) find it on PATH.
       - name: Set up PHP Composer
         if: inputs.language == 'php'
-        uses: php-actions/composer@v6
-        with:
-          version: 2
-          php_version: 8.0
-          command: about
+        run: |
+          sudo apt-get install -y --no-install-recommends php-cli composer
+          php --version
+          composer --version
 
       - name: Install Python dependencies
         if: inputs.language == 'php'

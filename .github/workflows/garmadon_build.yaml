@@ -9,6 +9,10 @@
 #   - permissions: contents: read
 #   - steps unchanged: setup-java 8 (adopt) with `cache: maven`, then
 #     `mvn -B package --file pom.xml`. The maven cache is part of what we test.
+#   - setup-java v2 -> v4. NOT a style change: v2 bundles @actions/cache 1.0.8
+#     (2021), whose cache API calls the service now rejects with
+#     "Cache service responded with 400". v3/v4 bundle @actions/cache 4.0.3.
+#     `distribution: adopt` and `cache: maven` are unchanged and still valid.
 name: "[garmadon] Java CI with Maven"
 
 on:
@@ -31,7 +35,7 @@ jobs:
           ref: ea8ca347445f02a348ca0d943a445f0380e93e84
           persist-credentials: false
       - name: Set up JDK 8
-        uses: actions/setup-java@v2
+        uses: actions/setup-java@v4
         with:
           java-version: '8'
           distribution: 'adopt'

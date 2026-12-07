@@ -2,11 +2,11 @@
 # Changes vs origin:
 #   - calls the playground copy of the reusable workflow
 #     (criteo-api-sdk-generator__generate_and_test.yaml) instead of _generate_and_test.yml
-#   - runs-on: criteo-k8s-kata, via the reusable workflow's `pool` input.
-#     php-actions/composer is a Docker action: it writes a Dockerfile and runs
-#     `docker build`, so it needs a daemon, and criteo-k8s-kata is the only pool
-#     that has one (dind sidecar running dockerd --storage-driver=vfs, inside the
-#     kata micro-VM). criteo-k8s and criteo-k8s-full have no daemon at all.
+#   - pool: criteo-k8s-full, via the reusable workflow's `pool` input. The origin
+#     needs a Docker daemon because php-actions/composer builds an image; the
+#     playground replaces that action with apt php-cli + composer, so no daemon
+#     is involved and this no longer has to occupy the single criteo-k8s-kata
+#     runner (previously the PHP job serialised behind every other Docker job).
 #   - no secrets ("secrets: inherit" removed)
 name: "[criteo-api-sdk-generator] Test PHP Generator"
 
@@ -26,4 +26,4 @@ jobs:
     uses: ./.github/workflows/criteo-api-sdk-generator__generate_and_test.yaml
     with:
       language: php
-      pool: criteo-k8s-kata
+      pool: criteo-k8s-full
