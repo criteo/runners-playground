@@ -54,6 +54,11 @@ jobs:
         # Inherited by every pip invocation inside `make venv-lint-test`,
         # including the `pip install -U setuptools` in the repo's install target.
         PIP_CONSTRAINT: /tmp/setuptools-constraint.txt
+        # With setuptools < 81, importing pkg_resources still emits a
+        # DeprecationWarning to stderr, and two of the repo's tests assert
+        # `err == b""` on a captured subprocess. Silence just that message, by
+        # text, so genuine warnings still surface.
+        PYTHONWARNINGS: "ignore:pkg_resources is deprecated:UserWarning"
       run: |
         echo "setuptools<81" > /tmp/setuptools-constraint.txt
         make venv-lint-test
