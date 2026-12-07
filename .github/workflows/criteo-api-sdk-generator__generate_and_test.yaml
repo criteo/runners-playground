@@ -57,14 +57,13 @@ jobs:
 
       # The origin uses php-actions/composer@v6, a Docker action that execs
       # `composer` inside its own image and fails with
-      # "composer: Permission denied" (exit 126). Ubuntu packages both, and the
-      # Criteo apt mirror serves them, so call composer directly: no Docker
-      # daemon, no kata pool, and the repo's own scripts (which run
-      # `composer install` / `composer test`) find it on PATH.
-      - name: Set up PHP Composer
+      # "composer: Permission denied" (exit 126). The runner image now carries
+      # PHP 8.3 + Composer (as GitHub's ubuntu-24.04 does), so call composer
+      # directly: no Docker daemon, no kata pool, and the repo's own scripts
+      # (`composer install` / `composer test`) find it on PATH.
+      - name: Check PHP toolchain
         if: inputs.language == 'php'
         run: |
-          sudo apt-get install -y --no-install-recommends php-cli composer
           php --version
           composer --version
 
